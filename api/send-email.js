@@ -3,6 +3,16 @@ import { Resend } from 'resend';
 const resend = new Resend(process.env.RESEND_API_KEY);
 
 export default async function handler(req, res) {
+  // Set CORS headers
+  res.setHeader('Access-Control-Allow-Origin', '*');
+  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+
+  // Handle preflight requests
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+
   // Only allow POST requests
   if (req.method !== 'POST') {
     return res.status(405).json({ 
@@ -12,7 +22,9 @@ export default async function handler(req, res) {
   }
 
   try {
-    const { name, email, subject, message } = req.body;
+    // Parse request body
+    const body = JSON.parse(req.body);
+    const { name, email, subject, message } = body;
 
     // Validation
     if (!name || !email || !subject || !message) {
@@ -28,6 +40,15 @@ export default async function handler(req, res) {
       return res.status(400).json({ 
         success: false, 
         message: 'Please enter a valid email address' 
+      });
+    }
+
+    // Check environment variables
+    if (!process.env.RESEND_API_KEY || !process.env.RECEIVER_EMAIL) {
+      console.error('Missing environment variables');
+      return res.status(500).json({ 
+        success: false, 
+        message: 'Server configuration error' 
       });
     }
 
