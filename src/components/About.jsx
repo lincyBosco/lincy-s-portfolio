@@ -10,7 +10,7 @@ const fadeUp = (delay = 0) => ({
 
 const STATS = [
   { value: '3+', label: 'Projects Built' },
-  { value: '1+', label: 'Yr Experience' },
+  { value: 'Fresher', label: 'Experience' },
   { value: '10+', label: 'Technologies' },
   { value: '2024', label: 'AI Intern' },
 ]
